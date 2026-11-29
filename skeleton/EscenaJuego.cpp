@@ -12,16 +12,17 @@ void EscenaJuego::init()
 
 	_sistema = new SistemaSolidoRigido(gPhysics, gScene); //sistema
 
-	//planeta
+	//planetas
 	Vector3D centro(0.0f, 15.0f, 0.0f);
-
-	_planeta = SistemaSolidoRigido::crearEsferaEstatica(gPhysics, gScene, PxTransform(centro), 2.f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
-	_gravPlaneta = new GravedadPlanetariaSR(centro, 1000.0f, 100.0f, 0.1f);
+	crearPlaneta(centro, 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
 
 	//cañon
 	Vector3D pos(-30.f, 15.f, 0.f);
-
 	_canon = new Canon(pos, PxPi/36.f, 10.f, 1.f);
+
+	//prediccion
+	_prediccion = new Prediccion(RADIO_PROYECTIL);
+	actualizarPrediccion();   // para que se vea nada mas empezar
 }
 
 void EscenaJuego::update(double dt)
@@ -33,48 +34,43 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 {
 	switch (toupper(key))
 	{
-	case 'O':
-	{
-		Vector3D centro(0.0f, 15.0f, 0.0f);
-
-		SolidoRigido* p = SistemaSolidoRigido::crearCajaDinamica(gPhysics, gScene,
-			PxTransform(centro + Vector3D(20.0f, 0.0f, 0.0f)), Vector3D(0.5f, 0.5f, 0.5f), 1.0f,
-			Vector4(0.2f, 0.8f, 1.0f, 1.0f), 60.0f);
-		p->comprobarDinamico()->setLinearVelocity(Vector3D(0.0f, 0.0f, 7.07f));
-
-		_sistema->agregar(p);
-		_sistema->agregarFuerza(_gravPlaneta, p);
-		break;
-	}
 	case 'J': //girar
 		_canon->girar(PxPi / 36.f);
+		actualizarPrediccion();
 		break;
 	case 'L': //girar
 		_canon->girar(-(PxPi / 36.f));
+		actualizarPrediccion();
 		break;
 	case 'I': //mas impulso
 		_canon->cambiarImpulso(1.2f);
+		actualizarPrediccion();
 		mostrarEstado();
 		break;
 	case 'K': //menos impulso
 		_canon->cambiarImpulso(1.f/1.2f);
+		actualizarPrediccion();
 		mostrarEstado();
 		break;
 	case 'M': // mas masa
 		_canon->cambiarMasa(1.2f);
+		actualizarPrediccion();
 		mostrarEstado();
 		break;
 	case 'N': //menos masa
 		_canon->cambiarMasa(1.f/1.2f);
+		actualizarPrediccion();
 		mostrarEstado();
 		break;
 	case ' ':
 	{
-		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), 0.5f, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 30.f);
+		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), RADIO_PROYECTIL, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 30.f);
 		p->comprobarDinamico()->addForce(_canon->getDireccion() * _canon->getImpulso(), PxForceMode::eIMPULSE);
 
 		_sistema->agregar(p);
-		_sistema->agregarFuerza(_gravPlaneta, p);
+		for (Planeta const& pl : _planetas) {
+			_sistema->agregarFuerza(pl.gravedad, p);
+		}
 	}
 		break;
 	default:
@@ -85,13 +81,30 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 void EscenaJuego::cleanup()
 {
 	delete _sistema; _sistema = nullptr;
-	delete _planeta; _planeta = nullptr;
-	delete _gravPlaneta; _gravPlaneta = nullptr;
+	for (Planeta const& pl : _planetas) {
+		delete pl.cuerpo;
+		delete pl.gravedad;
+	}
+	_planetas.clear();
 	delete _canon; _canon = nullptr;
+	delete _prediccion; _prediccion = nullptr;
 	gScene->setGravity(physx::PxVec3(0.0f, -9.8f, 0.0f)); //dejarla como estaba
+}
+
+void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color)
+{
+	SolidoRigido* planeta = SistemaSolidoRigido::crearEsferaEstatica(gPhysics, gScene, PxTransform(centro), radio, color);
+	GravedadPlanetariaSR* gravPlaneta = new GravedadPlanetariaSR(centro, masa, RADIO_INFLUENCIA, radio/2.f);
+	_planetas.push_back({ planeta, gravPlaneta, centro, radio });
 }
 
 void EscenaJuego::mostrarEstado()
 {
 	std::cout << "Impulso: " << _canon->getImpulso() << "   Masa: " << _canon->getMasa() << std::endl;
+}
+
+void EscenaJuego::actualizarPrediccion()
+{
+	Vector3D vel = _canon->getDireccion() * (_canon->getImpulso() / _canon->getMasa());
+	_prediccion->calcular(_canon->getBoca(), vel, _planetas);
 }

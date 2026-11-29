@@ -12,11 +12,16 @@ void GravedadPlanetariaSR::updateForce(SolidoRigido* solido)
 	PxRigidDynamic* d = solido->comprobarDinamico();
 	if (!d) return;
 
-	Vector3D solidoACentro = centro - solido->getPosicion();
-	float r = solidoACentro.magnitude();
-	if (r > radio) return;
+	Vector3D a = aceleracionEn(solido->getPosicion());
+	d->addForce(a * d->getMass());
+}
 
-	float fuerza = G * ((masa * d->getMass()) / ((r * r) + (epsilon * epsilon)));
-	Vector3D f = solidoACentro.normalize() * fuerza;
-	d->addForce(f);
+Vector3D GravedadPlanetariaSR::aceleracionEn(const Vector3D& punto) const
+{
+	Vector3D puntoACentro = centro - punto;
+	float r = puntoACentro.magnitude();
+	if (r > radio) return {0.f,0.f,0.f};
+
+	float aceleracion = (G * masa) / ((r * r) + (epsilon * epsilon));
+	return puntoACentro.normalize() * aceleracion;
 }

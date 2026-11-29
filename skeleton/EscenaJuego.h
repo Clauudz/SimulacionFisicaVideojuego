@@ -4,6 +4,8 @@
 #include "Practica5/SistemaSolidoRigido.h"
 #include "GravedadPlanetariaSR.h"
 #include "Canon.h"
+#include "Planeta.h"
+#include "Prediccion.h"
 
 using namespace physx;
 
@@ -21,11 +23,16 @@ public:
     void cleanup() override;
 
 private:
-    GravedadPlanetariaSR* _gravPlaneta = nullptr;
-    SolidoRigido* _planeta = nullptr;
+    static constexpr float RADIO_INFLUENCIA = 100.f;
+    static constexpr float RADIO_PROYECTIL = 0.5f;
+
     SistemaSolidoRigido* _sistema = nullptr;
     Canon* _canon;
+    Prediccion* _prediccion = nullptr;
+    std::vector<Planeta> _planetas;
 
+    void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
     void mostrarEstado();
+    void actualizarPrediccion();
 };
 

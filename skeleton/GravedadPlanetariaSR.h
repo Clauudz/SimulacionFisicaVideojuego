@@ -14,5 +14,6 @@ private:
 public:
 	GravedadPlanetariaSR(Vector3D center, float mass, float radius, float e);
 	void updateForce(SolidoRigido* solido) override;
+	Vector3D aceleracionEn(const Vector3D& punto) const;
 };
 

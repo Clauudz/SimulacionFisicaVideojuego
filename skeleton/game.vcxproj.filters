@@ -76,6 +76,9 @@
     <ClCompile Include="Canon.cpp">
       <Filter>JuegoFinal</Filter>
     </ClCompile>
+    <ClCompile Include="Prediccion.cpp">
+      <Filter>JuegoFinal</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -159,6 +162,12 @@
       <Filter>Practica5</Filter>
     </ClInclude>
     <ClInclude Include="Canon.h">
+      <Filter>JuegoFinal</Filter>
+    </ClInclude>
+    <ClInclude Include="Prediccion.h">
+      <Filter>JuegoFinal</Filter>
+    </ClInclude>
+    <ClInclude Include="Planeta.h">
       <Filter>JuegoFinal</Filter>
     </ClInclude>
   </ItemGroup>
