@@ -22,7 +22,26 @@ void EscenaJuego::init()
 
 	//prediccion
 	_prediccion = new Prediccion(RADIO_PROYECTIL);
-	actualizarPrediccion();   // para que se vea nada mas empezar
+	actualizarPrediccion();// para que se vea nada mas empezar
+
+	//objetivo
+	Vector3D posi(30.f, 7.f, 0.f);
+	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posi), {0.5f, 0.5f, 0.5f}, Vector4(0.63f, 0.36f, 0.5f, 1.f));
+
+	Vector3D posi2(30.f, 0.f, 0.f);
+	Vector3 mitades(0.7f, 0.7f, 0.7f);
+	float masaObj = 1.f;
+	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
+	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posi2),
+		mitades, masaObj, inercia, Vector4(0.2f, 0.8f, 1.0f, 1.0f), -1.f);
+	_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
+		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
+	_sistema->agregar(_objetivo);
+
+	_muelle = new MuelleSR(posi, 4.f, 5.f, 0.2f);
+	_sistema->agregarFuerza(_muelle, _objetivo);
 }
 
 void EscenaJuego::update(double dt)
@@ -88,6 +107,9 @@ void EscenaJuego::cleanup()
 	_planetas.clear();
 	delete _canon; _canon = nullptr;
 	delete _prediccion; _prediccion = nullptr;
+	delete _ancla; _ancla = nullptr;
+	_objetivo = nullptr;
+	delete _muelle; _muelle = nullptr;
 	gScene->setGravity(physx::PxVec3(0.0f, -9.8f, 0.0f)); //dejarla como estaba
 }
 

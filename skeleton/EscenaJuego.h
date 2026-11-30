@@ -6,6 +6,7 @@
 #include "Canon.h"
 #include "Planeta.h"
 #include "Prediccion.h"
+#include "MuelleSR.h"
 
 using namespace physx;
 
@@ -30,6 +31,11 @@ private:
     Canon* _canon;
     Prediccion* _prediccion = nullptr;
     std::vector<Planeta> _planetas;
+
+    //objetivo
+    SolidoRigido* _ancla;
+    SolidoRigido* _objetivo;
+    MuelleSR* _muelle;
 
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
     void mostrarEstado();
