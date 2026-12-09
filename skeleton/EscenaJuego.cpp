@@ -169,6 +169,43 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 	_sistema->agregarFuerza(_muelle, _objetivo);
 }
 
+void EscenaJuego::crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa)
+{
+	SolidoRigido* a = nullptr;
+	Vector4 color(.45f, 0.48f, 0.55f, 1.f); //azul grisaceo
+	switch (forma)
+	{
+	case FormaAsteroide::Esfera:
+	{
+		a = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(pos),
+			tamano/2.f, masa, color);
+	}
+		break;
+	case FormaAsteroide::Caja:
+	{
+		Vector3 mitades(tamano/2.f, tamano / 6.f, tamano / 6.f);
+		Vector3 inercia = SolidoRigido::calcularInerciaCaja(masa, mitades);
+		a = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(pos), mitades, masa, inercia, color);
+	}
+		break;
+	case FormaAsteroide::Capsula:
+	{
+		a = SistemaSolidoRigido::crearCapsulaDinamica(gPhysics, gScene, PxTransform(pos),
+			tamano/6.f, tamano/3.f, masa, color);
+	}
+		break;
+	default:
+		break;
+	}
+
+	if (!a) return;
+	a->comprobarDinamico()->setRigidDynamicLockFlags(
+		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
+	_sistema->agregar(a);
+}
+
 void EscenaJuego::mostrarEstado()
 {
 	std::cout << "Impulso: " << _canon->getImpulso() << "   Masa: " << _canon->getMasa() << std::endl;
@@ -207,6 +244,10 @@ void EscenaJuego::cargarNivel(int n)
 		//planetas
 		crearPlaneta(Vector3D(0.0f, 15.0f, 0.0f), 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
 		crearObjetivo(Vector3D(30.f, 7.f, 0.f));
+
+		crearAsteroide(Vector3D(-12.f, 22.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
+		crearAsteroide(Vector3D(-6.f, 9.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
+		crearAsteroide(Vector3D(14.f, 24.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
 		break;
 	default:
 		break;

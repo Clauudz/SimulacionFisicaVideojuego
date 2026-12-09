@@ -52,8 +52,11 @@ private:
     bool _nivelSuperado = false;
     float _tiempoCambio = 0.f;
 
+    enum class FormaAsteroide { Esfera, Caja, Capsula };
+
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
     void crearObjetivo(Vector3D posAncla);
+    void crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa);
     void mostrarEstado();
     void actualizarPrediccion();
 

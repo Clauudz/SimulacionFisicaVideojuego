@@ -169,3 +169,18 @@ SolidoRigido* SistemaSolidoRigido::crearEsferaDinamica(PxPhysics* physics, PxSce
 	RenderItem* ri = new RenderItem(forma, actor, color);
 	return new SolidoRigido(actor, ri, "esfera_dinamica", vidaMax);
 }
+
+SolidoRigido* SistemaSolidoRigido::crearCapsulaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float mitadAltura, float masa, Vector4 color, float vidaMax)
+{
+	// Creamos el solido rigido (SR) de Physx segun lo visto en la teoria.
+	PxRigidDynamic* actor = physics->createRigidDynamic(pose);
+	PxShape* forma = CreateShape(PxCapsuleGeometry(radio, mitadAltura));
+	actor->attachShape(*forma);
+	PxRigidBodyExt::setMassAndUpdateInertia(*actor, masa);
+	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true); // Si queremos usar la nuestra desactivar
+	scene->addActor(*actor);
+
+	// Generamos un renderizado visual del SR dentro de nuestro espacio de renderizado.
+	RenderItem* ri = new RenderItem(forma, actor, color);
+	return new SolidoRigido(actor, ri, "capsula_dinamica", vidaMax);
+}

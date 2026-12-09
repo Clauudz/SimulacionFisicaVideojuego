@@ -48,6 +48,8 @@ public:
 	//esfera
 	static SolidoRigido* crearEsferaEstatica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, Vector4 color);
 	static SolidoRigido* crearEsferaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float masa, Vector4 color, float vidaMax = -1.0f);
+	//capsula
+	static SolidoRigido* crearCapsulaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float mitadAltura, float masa, Vector4 color, float vidaMax = -1.0f);
 protected:
 	// Genera un nuevo solido en una posicion con dispersion uniforme y con una velocidad que sigue una
 	// distribucion gaussiana (media y desviacion tipica definidas como constantes dentro de la funcion).
