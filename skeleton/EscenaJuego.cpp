@@ -36,6 +36,7 @@ void EscenaJuego::update(double dt)
 	if (!_sistema) return;
 	_sistema->update(static_cast<float>(dt));
 	_particulas->update(dt);
+	_particulasNivel->update(dt);
 
 	// solo cuenta el primer impacto
 	if (_impacto && _objetivo && !_nivelSuperado) {
@@ -104,6 +105,10 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 		_sistema->agregar(p);
 		for (Planeta const& pl : _planetas) {
 			_sistema->agregarFuerza(pl.gravedad, p);
+		}
+
+		for (NebulosaSR* neb : _nebulosas) {
+			_sistema->agregarFuerza(neb, p);
 		}
 	}
 		break;
@@ -206,6 +211,19 @@ void EscenaJuego::crearAsteroide(Vector3D pos, FormaAsteroide forma, float taman
 	_sistema->agregar(a);
 }
 
+void EscenaJuego::crearNebulosa(Vector3D centro, float radio, float k1, float k2)
+{
+	_nebulosas.push_back(new NebulosaSR(centro, radio, k1, k2));
+
+	Generador* genNebulosa = new Generador(1.f, 0.9f, Vector3D(0.f, 0.f, 0.f), PxTransform(centro),
+		new DistribucionUniforme(2.f, 1.f), new DistribucionGaussiana(0.f, 0.3f), new DistribucionGaussiana(0.f, radio / 2.f), new DistribucionUniforme(1.5f, 0.5f), {});
+	genNebulosa->setRadio(0.15f);
+	genNebulosa->setColores(Vector4(0.7f, 0.4f, 1.f, 1.f),// violeta claro
+		Vector4(0.15f, 0.05f, 0.25f, 1.f));// violeta oscuro
+
+	_particulasNivel->addGenerador(genNebulosa);
+}
+
 void EscenaJuego::mostrarEstado()
 {
 	std::cout << "Impulso: " << _canon->getImpulso() << "   Masa: " << _canon->getMasa() << std::endl;
@@ -220,6 +238,8 @@ void EscenaJuego::actualizarPrediccion()
 void EscenaJuego::limpiarNivel()
 {
 	delete _sistema; _sistema = nullptr;
+	for (NebulosaSR * neb : _nebulosas) delete neb;
+	_nebulosas.clear();
 	_objetivo = nullptr;
 	for (Planeta const& pl : _planetas) {
 		delete pl.cuerpo;
@@ -228,6 +248,7 @@ void EscenaJuego::limpiarNivel()
 	_planetas.clear();
 	delete _ancla; _ancla = nullptr;
 	delete _muelle; _muelle = nullptr;
+	delete _particulasNivel; _particulasNivel = nullptr;
 
 	_nivelSuperado = false;
 	_impacto = false;
@@ -237,21 +258,22 @@ void EscenaJuego::cargarNivel(int n)
 {
 	_nivelActual = n;
 	_sistema = new SistemaSolidoRigido(gPhysics, gScene);
+	_particulasNivel = new SistemaParticulas();
 
 	switch (n)
 	{
 	case 1:
-		//planetas
 		crearPlaneta(Vector3D(0.0f, 15.0f, 0.0f), 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
 		crearObjetivo(Vector3D(30.f, 7.f, 0.f));
 
 		crearAsteroide(Vector3D(-12.f, 22.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
 		crearAsteroide(Vector3D(-6.f, 9.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
 		crearAsteroide(Vector3D(14.f, 24.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
+
+		crearNebulosa(Vector3D(-15.f, 15.f, 0.f), 5.f, 0.7f, 0.01f);
 		break;
 	default:
 		break;
 	}
-
 	actualizarPrediccion();
 }

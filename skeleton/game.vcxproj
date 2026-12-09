@@ -270,6 +270,7 @@
     <ClCompile Include="GravedadPlanetariaSR.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MuelleSR.cpp" />
+    <ClCompile Include="NebulosaSR.cpp" />
     <ClCompile Include="P0_Scene.cpp" />
     <ClCompile Include="P1_Scene.cpp" />
     <ClCompile Include="P2_Scene.cpp" />
@@ -304,6 +305,7 @@
     <ClInclude Include="Generador.h" />
     <ClInclude Include="GravedadPlanetariaSR.h" />
     <ClInclude Include="MuelleSR.h" />
+    <ClInclude Include="NebulosaSR.h" />
     <ClInclude Include="P0_Scene.h" />
     <ClInclude Include="P1_Scene.h" />
     <ClInclude Include="P2_Scene.h" />

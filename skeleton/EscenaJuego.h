@@ -8,6 +8,7 @@
 #include "Prediccion.h"
 #include "MuelleSR.h"
 #include "SistemaParticulas.h"
+#include "NebulosaSR.h"
 
 using namespace physx;
 
@@ -36,6 +37,7 @@ private:
     Canon* _canon = nullptr;
     Prediccion* _prediccion = nullptr;
     std::vector<Planeta> _planetas;
+    std::vector<NebulosaSR*> _nebulosas;
 
     //objetivo
     SolidoRigido* _ancla = nullptr;
@@ -46,6 +48,7 @@ private:
 
     //particulas
     SistemaParticulas* _particulas = nullptr;
+    SistemaParticulas* _particulasNivel = nullptr;
     Generador* _genExplosion = nullptr;
 
     int _nivelActual = 0;
@@ -57,6 +60,8 @@ private:
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
     void crearObjetivo(Vector3D posAncla);
     void crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa);
+    void crearNebulosa(Vector3D centro, float radio, float k1, float k2);
+
     void mostrarEstado();
     void actualizarPrediccion();
 

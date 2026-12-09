@@ -82,6 +82,9 @@
     <ClCompile Include="MuelleSR.cpp">
       <Filter>JuegoFinal</Filter>
     </ClCompile>
+    <ClCompile Include="NebulosaSR.cpp">
+      <Filter>JuegoFinal</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -174,6 +177,9 @@
       <Filter>JuegoFinal</Filter>
     </ClInclude>
     <ClInclude Include="MuelleSR.h">
+      <Filter>JuegoFinal</Filter>
+    </ClInclude>
+    <ClInclude Include="NebulosaSR.h">
       <Filter>JuegoFinal</Filter>
     </ClInclude>
   </ItemGroup>
