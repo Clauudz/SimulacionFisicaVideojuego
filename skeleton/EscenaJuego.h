@@ -29,16 +29,18 @@ public:
 private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
+    static constexpr float DIST_OBJETIVO = 7.f; // Lo + amplitud
+    static constexpr int NUM_NIVELES = 1;
 
     SistemaSolidoRigido* _sistema = nullptr;
-    Canon* _canon;
+    Canon* _canon = nullptr;
     Prediccion* _prediccion = nullptr;
     std::vector<Planeta> _planetas;
 
     //objetivo
-    SolidoRigido* _ancla;
-    SolidoRigido* _objetivo;
-    MuelleSR* _muelle;
+    SolidoRigido* _ancla = nullptr;
+    SolidoRigido* _objetivo = nullptr;
+    MuelleSR* _muelle = nullptr;
 
     bool _impacto = false;
 
@@ -46,8 +48,16 @@ private:
     SistemaParticulas* _particulas = nullptr;
     Generador* _genExplosion = nullptr;
 
+    int _nivelActual = 0;
+    bool _nivelSuperado = false;
+    float _tiempoCambio = 0.f;
+
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
+    void crearObjetivo(Vector3D posAncla);
     void mostrarEstado();
     void actualizarPrediccion();
+
+    void limpiarNivel();
+    void cargarNivel(int n);
 };
 

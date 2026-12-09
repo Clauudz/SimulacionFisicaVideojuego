@@ -9,14 +9,9 @@ extern physx::PxPhysics* gPhysics;
 
 void EscenaJuego::init()
 {
-	gScene->setGravity(physx::PxVec3(0.0f, 0.0f, 0.0f)); //quitar gravedad por defecto para esta escena
-
-	_sistema = new SistemaSolidoRigido(gPhysics, gScene); //sistema
 	_impacto = false;
 
-	//planetas
-	Vector3D centro(0.0f, 15.0f, 0.0f);
-	crearPlaneta(centro, 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
+	gScene->setGravity(physx::PxVec3(0.0f, 0.0f, 0.0f)); //quitar gravedad por defecto para esta escena
 
 	//cañon
 	Vector3D pos(-30.f, 15.f, 0.f);
@@ -24,26 +19,6 @@ void EscenaJuego::init()
 
 	//prediccion
 	_prediccion = new Prediccion(RADIO_PROYECTIL);
-	actualizarPrediccion();// para que se vea nada mas empezar
-
-	//objetivo
-	Vector3D posi(30.f, 7.f, 0.f);
-	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posi), {0.5f, 0.5f, 0.5f}, Vector4(0.63f, 0.36f, 0.5f, 1.f));
-
-	Vector3D posi2(30.f, 0.f, 0.f);
-	Vector3 mitades(0.7f, 0.7f, 0.7f);
-	float masaObj = 1.f;
-	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
-	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posi2),
-		mitades, masaObj, inercia, Vector4(0.2f, 0.8f, 1.0f, 1.0f), -1.f);
-	_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
-		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
-		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
-		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
-	_sistema->agregar(_objetivo);
-
-	_muelle = new MuelleSR(posi, 4.f, 5.f, 0.2f);
-	_sistema->agregarFuerza(_muelle, _objetivo);
 
 	//sistema particulas y generador
 	_particulas = new SistemaParticulas();
@@ -52,19 +27,37 @@ void EscenaJuego::init()
 	_genExplosion->setRadio(0.25f);
 	_genExplosion->setColores(Vector4(1.f, 0.95f, 0.6f, 1.f),// amarillo casi blanco
 		Vector4(0.5f, 0.05f, 0.f, 1.f));// rojo oscuro
+
+	cargarNivel(1);
 }
 
 void EscenaJuego::update(double dt)
 {
+	if (!_sistema) return;
 	_sistema->update(static_cast<float>(dt));
 	_particulas->update(dt);
-	if (_impacto) {
-		_impacto = false;
-		
+
+	// solo cuenta el primer impacto
+	if (_impacto && _objetivo && !_nivelSuperado) {
+
 		Vector3D centro = _objetivo->getPosicion();
 		_genExplosion->setPosicion(centro);
 		_particulas->addParticulas(_genExplosion->generar());
 		_particulas->dispararExplosion(centro, 20.f, 10.f, 0.3);
+
+		_nivelSuperado = true;
+		_tiempoCambio = 2.f; // segs para ver la explosion
+	}
+	_impacto = false;// fuera del if pq los avisos repetidos se descartan
+
+	if (_nivelSuperado) {
+		_tiempoCambio -= static_cast<float>(dt);
+		if (_tiempoCambio <= 0.f) {
+			int siguiente = 1;
+			if (_nivelActual < NUM_NIVELES) siguiente = _nivelActual + 1;
+			limpiarNivel();
+			cargarNivel(siguiente);
+		}
 	}
 }
 
@@ -102,6 +95,8 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 		break;
 	case ' ':
 	{
+		if (!_sistema) return;
+
 		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), RADIO_PROYECTIL, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 30.f);
 		p->comprobarDinamico()->addForce(_canon->getDireccion() * _canon->getImpulso(), PxForceMode::eIMPULSE);
 		p->getActor()->setName("proyectil");
@@ -112,6 +107,10 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 		}
 	}
 		break;
+	case 'R':
+		limpiarNivel();
+		cargarNivel(_nivelActual);
+		break;
 	default:
 		break;
 	}
@@ -119,18 +118,13 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 
 void EscenaJuego::cleanup()
 {
-	delete _sistema; _sistema = nullptr;
-	for (Planeta const& pl : _planetas) {
-		delete pl.cuerpo;
-		delete pl.gravedad;
-	}
-	_planetas.clear();
+	limpiarNivel();
+
 	delete _canon; _canon = nullptr;
 	delete _prediccion; _prediccion = nullptr;
-	delete _ancla; _ancla = nullptr;
-	_objetivo = nullptr;
-	delete _muelle; _muelle = nullptr;
+	delete _particulas; _particulas = nullptr;
 	delete _genExplosion; _genExplosion = nullptr;
+
 	gScene->setGravity(physx::PxVec3(0.0f, -9.8f, 0.0f)); //dejarla como estaba
 }
 
@@ -154,6 +148,27 @@ void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4
 	_planetas.push_back({ planeta, gravPlaneta, centro, radio });
 }
 
+void EscenaJuego::crearObjetivo(Vector3D posAncla)
+{
+	//objetivo
+	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posAncla), { 0.5f, 0.5f, 0.5f }, Vector4(0.63f, 0.36f, 0.5f, 1.f));
+
+	Vector3D posi2(posAncla.x, posAncla.y - DIST_OBJETIVO, posAncla.z);
+	Vector3 mitades(0.7f, 0.7f, 0.7f);
+	float masaObj = 1.f;
+	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
+	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posi2),
+		mitades, masaObj, inercia, Vector4(0.2f, 0.8f, 1.0f, 1.0f), -1.f);
+	_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
+		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
+		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
+	_sistema->agregar(_objetivo);
+
+	_muelle = new MuelleSR(posAncla, 4.f, 5.f, 0.2f);
+	_sistema->agregarFuerza(_muelle, _objetivo);
+}
+
 void EscenaJuego::mostrarEstado()
 {
 	std::cout << "Impulso: " << _canon->getImpulso() << "   Masa: " << _canon->getMasa() << std::endl;
@@ -163,4 +178,39 @@ void EscenaJuego::actualizarPrediccion()
 {
 	Vector3D vel = _canon->getDireccion() * (_canon->getImpulso() / _canon->getMasa());
 	_prediccion->calcular(_canon->getBoca(), vel, _planetas);
+}
+
+void EscenaJuego::limpiarNivel()
+{
+	delete _sistema; _sistema = nullptr;
+	_objetivo = nullptr;
+	for (Planeta const& pl : _planetas) {
+		delete pl.cuerpo;
+		delete pl.gravedad;
+	}
+	_planetas.clear();
+	delete _ancla; _ancla = nullptr;
+	delete _muelle; _muelle = nullptr;
+
+	_nivelSuperado = false;
+	_impacto = false;
+}
+
+void EscenaJuego::cargarNivel(int n)
+{
+	_nivelActual = n;
+	_sistema = new SistemaSolidoRigido(gPhysics, gScene);
+
+	switch (n)
+	{
+	case 1:
+		//planetas
+		crearPlaneta(Vector3D(0.0f, 15.0f, 0.0f), 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
+		crearObjetivo(Vector3D(30.f, 7.f, 0.f));
+		break;
+	default:
+		break;
+	}
+
+	actualizarPrediccion();
 }
