@@ -1,6 +1,7 @@
 #include "EscenaJuego.h"
 #include <PxPhysicsAPI.h>
 #include <ctype.h>
+#include <cstring>
 #include <iostream>
 
 extern physx::PxScene* gScene;// esta definida en main (con extern dices q gScene existe pero no aqui)
@@ -11,6 +12,7 @@ void EscenaJuego::init()
 	gScene->setGravity(physx::PxVec3(0.0f, 0.0f, 0.0f)); //quitar gravedad por defecto para esta escena
 
 	_sistema = new SistemaSolidoRigido(gPhysics, gScene); //sistema
+	_impacto = false;
 
 	//planetas
 	Vector3D centro(0.0f, 15.0f, 0.0f);
@@ -42,11 +44,28 @@ void EscenaJuego::init()
 
 	_muelle = new MuelleSR(posi, 4.f, 5.f, 0.2f);
 	_sistema->agregarFuerza(_muelle, _objetivo);
+
+	//sistema particulas y generador
+	_particulas = new SistemaParticulas();
+	_genExplosion = new Generador(1.f, 0.9f, Vector3D(0.f, 0.f, 0.f), PxTransform(PxVec3(0.f)),
+		new DistribucionUniforme(80.f, 20.f), new DistribucionUniforme(0.f, 2.f), new DistribucionUniforme(0.f, 0.8f), new DistribucionUniforme(2.f, 0.5f), {}, new DistribucionUniforme(1.f, 0.8f));
+	_genExplosion->setRadio(0.25f);
+	_genExplosion->setColores(Vector4(1.f, 0.95f, 0.6f, 1.f),// amarillo casi blanco
+		Vector4(0.5f, 0.05f, 0.f, 1.f));// rojo oscuro
 }
 
 void EscenaJuego::update(double dt)
 {
 	_sistema->update(static_cast<float>(dt));
+	_particulas->update(dt);
+	if (_impacto) {
+		_impacto = false;
+		
+		Vector3D centro = _objetivo->getPosicion();
+		_genExplosion->setPosicion(centro);
+		_particulas->addParticulas(_genExplosion->generar());
+		_particulas->dispararExplosion(centro, 20.f, 10.f, 0.3);
+	}
 }
 
 void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
@@ -85,6 +104,7 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 	{
 		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), RADIO_PROYECTIL, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 30.f);
 		p->comprobarDinamico()->addForce(_canon->getDireccion() * _canon->getImpulso(), PxForceMode::eIMPULSE);
+		p->getActor()->setName("proyectil");
 
 		_sistema->agregar(p);
 		for (Planeta const& pl : _planetas) {
@@ -110,7 +130,21 @@ void EscenaJuego::cleanup()
 	delete _ancla; _ancla = nullptr;
 	_objetivo = nullptr;
 	delete _muelle; _muelle = nullptr;
+	delete _genExplosion; _genExplosion = nullptr;
 	gScene->setGravity(physx::PxVec3(0.0f, -9.8f, 0.0f)); //dejarla como estaba
+}
+
+void EscenaJuego::onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
+{
+	if (!_objetivo) return;
+	if (_objetivo->getActor() == actor1) {
+		const char* nombre = actor2->getName();
+		if (nombre != nullptr && strcmp(nombre, "proyectil") == 0) _impacto = true;
+	}
+	else if (_objetivo->getActor() == actor2) {
+		const char* nombre = actor1->getName();
+		if (nombre != nullptr && strcmp(nombre, "proyectil") == 0) _impacto = true;
+	}
 }
 
 void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color)

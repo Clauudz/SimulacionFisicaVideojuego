@@ -22,6 +22,9 @@ public:
     // dt: tiempo en segundos transcurrido desde la última actualización.
     virtual void update(double dt) = 0;
 
+    // colisiones es escena
+    virtual void onCollision(physx::PxActor* actor1, physx::PxActor* actor2) {}
+
     // Manejo de pulsación de tecla.
     // Se recibe la tecla pulsada y la transformada de la cámara para
     // permitir respuestas dependientes de la orientación/posición de la cámara.

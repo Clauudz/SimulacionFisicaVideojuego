@@ -8,6 +8,7 @@ class Particula
 {
 private:
 	std::vector<ForceGenerator*> fuerzas;
+	void actualizarColor();
 public:
 	Particula(Vector3D posi, Vector3D velo, Vector3D ac, float damp, float mass, double lifeTime, bool caja = false, float lado = 0.4f);
 	virtual ~Particula();
@@ -26,6 +27,7 @@ public:
 	void setMass(float m) { masa = m; }
 	void aplicarFuerza(Vector3D fuerza);
 	void addFuerza(ForceGenerator* f);
+	void setColores(Vector4 inicio, Vector4 fin);
 
 protected:
 
@@ -39,5 +41,10 @@ protected:
 	physx::PxTransform posAnt;
 
 	double tiempoVida;
+
+	//color
+	double vidaInicial;
+	Vector4 colorInicio = Vector4(0.3f, 1.f, 0.63f, 1.f); //color de siempre
+	Vector4 colorFin = Vector4(0.3f, 1.f, 0.63f, 1.f);// otro igual sin degradado por defecto
 };
 

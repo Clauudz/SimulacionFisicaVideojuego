@@ -1,19 +1,28 @@
 #include "Particula.h"
 #include "ForceGenerator.h"
+#include <algorithm>
 
-Particula::Particula(Vector3D posi, Vector3D velo, Vector3D ac, float damp, float mass, double lifeTime, bool caja, float lado) : pos(posi), acc(ac), dampi(damp), posAnt(posi), masa(mass), vel(velo),
-	tiempoVida(lifeTime)
+Particula::Particula(Vector3D posi, Vector3D velo, Vector3D ac, float damp, float mass, double lifeTime, bool caja, float lado) :
+	pos(posi), acc(ac), dampi(damp), posAnt(posi),masa(mass), vel(velo),
+	tiempoVida(lifeTime), vidaInicial(lifeTime)
 {
 	physx::PxShape* shape = caja ? CreateShape(physx::PxBoxGeometry(1.f, 1.f, 1.f)) : CreateShape(physx::PxSphereGeometry(lado));
-	m_item = new RenderItem(shape, &pos, Vector4(0.3f, 1.f, 0.63f, 1.f));
-
-	//m_item->addReference();
+	m_item = new RenderItem(shape, &pos, colorInicio);
 }
 
 Particula::~Particula()
 {
 	m_item->release();
 	m_item = nullptr;
+}
+
+void Particula::actualizarColor()
+{
+	if (vidaInicial <= 0) return;
+
+	float f = static_cast<float>(tiempoVida / vidaInicial);
+	f = std::clamp(f, 0.f, 1.f);
+	m_item->color = colorFin + (colorInicio - colorFin) * f;
 }
 
 void Particula::integrate(double d, double tTotal)
@@ -30,6 +39,7 @@ void Particula::integrate(double d, double tTotal)
 	vel = vel * std::pow(dampi, d);
 	acc = Vector3D(0, 0, 0);
 	tiempoVida -= d;
+	actualizarColor();
 }
 
 void Particula::semiIntegrate(double d, double tTotal)
@@ -46,6 +56,7 @@ void Particula::semiIntegrate(double d, double tTotal)
 	pos.p = pos.p + vel * d;	
 	acc = Vector3D(0, 0, 0);
 	tiempoVida -= d;
+	actualizarColor();
 }
 
 void Particula::verletIntegrate(double d, double tTotal)
@@ -65,6 +76,7 @@ void Particula::verletIntegrate(double d, double tTotal)
 
 	posAnt = prev;
 	tiempoVida -= d;
+	actualizarColor();
 }
 
 bool Particula::estaViva() const
@@ -80,4 +92,11 @@ void Particula::aplicarFuerza(Vector3D fuerza)
 void Particula::addFuerza(ForceGenerator* f)
 {
 	fuerzas.push_back(f);
+}
+
+void Particula::setColores(Vector4 inicio, Vector4 fin)
+{
+	m_item->color = inicio;
+	colorInicio = inicio;
+	colorFin = fin;
 }

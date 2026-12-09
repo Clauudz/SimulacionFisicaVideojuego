@@ -7,6 +7,7 @@
 #include "Planeta.h"
 #include "Prediccion.h"
 #include "MuelleSR.h"
+#include "SistemaParticulas.h"
 
 using namespace physx;
 
@@ -23,6 +24,8 @@ public:
 
     void cleanup() override;
 
+    void onCollision(physx::PxActor* actor1, physx::PxActor* actor2) override;
+
 private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
@@ -36,6 +39,12 @@ private:
     SolidoRigido* _ancla;
     SolidoRigido* _objetivo;
     MuelleSR* _muelle;
+
+    bool _impacto = false;
+
+    //particulas
+    SistemaParticulas* _particulas = nullptr;
+    Generador* _genExplosion = nullptr;
 
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
     void mostrarEstado();
