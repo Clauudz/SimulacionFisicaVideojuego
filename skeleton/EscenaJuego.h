@@ -32,6 +32,7 @@ private:
     static constexpr float RADIO_PROYECTIL = 0.5f;
     static constexpr float DIST_OBJETIVO = 7.f; // Lo + amplitud
     static constexpr int NUM_NIVELES = 1;
+    const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 
     SistemaSolidoRigido* _sistema = nullptr;
     Canon* _canon = nullptr;

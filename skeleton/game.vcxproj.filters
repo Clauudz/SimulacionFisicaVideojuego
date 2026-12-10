@@ -182,6 +182,9 @@
     <ClInclude Include="NebulosaSR.h">
       <Filter>JuegoFinal</Filter>
     </ClInclude>
+    <ClInclude Include="Limites.h">
+      <Filter>JuegoFinal</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

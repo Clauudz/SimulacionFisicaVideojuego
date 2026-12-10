@@ -6,6 +6,7 @@
 #include "VientoSR.h"
 #include "TorbellinoSR.h"
 #include "RegistroFuerzasSR.hpp"
+#include "../Limites.h"
 
 // Gestiona un conjunto de solidos rigidos: los genera automaticamente, les activa las fuerzas
 // del sistema y los elimina cuando mueren. Es el equivalente a vuestro ParticleSystem.
@@ -50,6 +51,8 @@ public:
 	static SolidoRigido* crearEsferaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float masa, Vector4 color, float vidaMax = -1.0f);
 	//capsula
 	static SolidoRigido* crearCapsulaDinamica(PxPhysics* physics, PxScene* scene, PxTransform pose, float radio, float mitadAltura, float masa, Vector4 color, float vidaMax = -1.0f);
+
+	void setLimites(const Limites& l) { limites = l; usarLimites = true; }
 protected:
 	// Genera un nuevo solido en una posicion con dispersion uniforme y con una velocidad que sigue una
 	// distribucion gaussiana (media y desviacion tipica definidas como constantes dentro de la funcion).
@@ -79,4 +82,7 @@ protected:
 
 	std::mt19937 _rng;
 	std::uniform_real_distribution<float> _u;
+
+	Limites limites;
+	bool usarLimites = false;
 };

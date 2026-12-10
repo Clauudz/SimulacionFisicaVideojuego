@@ -304,6 +304,7 @@
     <ClInclude Include="ForceGenerator.h" />
     <ClInclude Include="Generador.h" />
     <ClInclude Include="GravedadPlanetariaSR.h" />
+    <ClInclude Include="Limites.h" />
     <ClInclude Include="MuelleSR.h" />
     <ClInclude Include="NebulosaSR.h" />
     <ClInclude Include="P0_Scene.h" />

@@ -22,6 +22,7 @@ void EscenaJuego::init()
 
 	//sistema particulas y generador
 	_particulas = new SistemaParticulas();
+	_particulas->setLimites(LIMITES_NIVEL);
 	_genExplosion = new Generador(1.f, 0.9f, Vector3D(0.f, 0.f, 0.f), PxTransform(PxVec3(0.f)),
 		new DistribucionUniforme(80.f, 20.f), new DistribucionUniforme(0.f, 2.f), new DistribucionUniforme(0.f, 0.8f), new DistribucionUniforme(2.f, 0.5f), {}, new DistribucionUniforme(1.f, 0.8f));
 	_genExplosion->setRadio(0.25f);
@@ -258,7 +259,9 @@ void EscenaJuego::cargarNivel(int n)
 {
 	_nivelActual = n;
 	_sistema = new SistemaSolidoRigido(gPhysics, gScene);
+	_sistema->setLimites(LIMITES_NIVEL);
 	_particulasNivel = new SistemaParticulas();
+	_particulasNivel->setLimites(LIMITES_NIVEL);
 
 	switch (n)
 	{

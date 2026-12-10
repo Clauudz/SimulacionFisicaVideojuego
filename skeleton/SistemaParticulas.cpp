@@ -33,7 +33,7 @@ void SistemaParticulas::update(double dt) {
 	while (it != particulas.end()) {
 		Particula* par = *it;
 
-		if (!par->estaViva()) {
+		if (!par->estaViva() || (usarLimites && !limites.contiene(par->getPos().p))) {
 			std::vector<Particula*> p = par->generarHijas();
 			nuevasHijas.insert(nuevasHijas.end(), p.begin(), p.end());
 

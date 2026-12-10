@@ -2,6 +2,7 @@
 #include "Particula.h"
 #include "Generador.h"
 #include "ForceGenerator.h"
+#include "Limites.h"
 #include <vector>
 
 class ParticulaJerarquica;
@@ -15,6 +16,9 @@ private:
 	//Vector3D gravedad;
 	double tiempoTotal;
 	bool usarEuler = false;
+
+	Limites limites;
+	bool usarLimites = false;
 public:
 	SistemaParticulas();
 	~SistemaParticulas();
@@ -28,5 +32,7 @@ public:
 
 	void setEuler(bool b) { usarEuler = b; }
 	double getTiempoTotal() const { return tiempoTotal; }
+
+	void setLimites(const Limites& l) { limites = l; usarLimites = true; }
 };
 

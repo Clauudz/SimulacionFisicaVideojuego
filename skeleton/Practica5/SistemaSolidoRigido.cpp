@@ -38,7 +38,7 @@ void SistemaSolidoRigido::update(float t)
 
 	for (auto it = _solidos.begin(); it != _solidos.end();) {
 		(*it)->actualizarVida(t);
-		if ((*it)->debeMorir() || (*it)->getPosicion().y < -50.0f) {
+		if ((*it)->debeMorir() || (*it)->getPosicion().y < -50.0f || (usarLimites && !limites.contiene((*it)->getPosicion()))) {
 			_registro.deleteSolidoRegistry(*it);
 			delete *it;
 			it = _solidos.erase(it);
