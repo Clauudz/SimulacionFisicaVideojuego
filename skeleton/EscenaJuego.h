@@ -7,6 +7,7 @@
 #include "Planeta.h"
 #include "Prediccion.h"
 #include "MuelleSR.h"
+#include "ResorteSR.h"
 #include "SistemaParticulas.h"
 #include "NebulosaSR.h"
 
@@ -30,7 +31,7 @@ public:
 private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
-    static constexpr float DIST_OBJETIVO = 7.f; // Lo + amplitud
+    static constexpr float L_RESORTE = 3.f;
     static constexpr int NUM_NIVELES = 1;
     const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 
@@ -44,6 +45,7 @@ private:
     SolidoRigido* _ancla = nullptr;
     SolidoRigido* _objetivo = nullptr;
     MuelleSR* _muelle = nullptr;
+    ResorteSR* _resorte = nullptr;
 
     bool _impacto = false;
 

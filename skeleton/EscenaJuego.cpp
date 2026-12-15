@@ -159,7 +159,7 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 	//objetivo
 	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posAncla), { 0.5f, 0.5f, 0.5f }, Vector4(0.63f, 0.36f, 0.5f, 1.f));
 
-	Vector3D posi2(posAncla.x, posAncla.y - DIST_OBJETIVO, posAncla.z);
+	Vector3D posi2(posAncla.x, posAncla.y + L_RESORTE, posAncla.z);
 	Vector3 mitades(0.7f, 0.7f, 0.7f);
 	float masaObj = 1.f;
 	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
@@ -171,8 +171,8 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
 	_sistema->agregar(_objetivo);
 
-	_muelle = new MuelleSR(posAncla, 4.f, 5.f, 0.2f);
-	_sistema->agregarFuerza(_muelle, _objetivo);
+	_resorte = new ResorteSR(posAncla, L_RESORTE, 160.f, 400.f, 1.5f, 40.f, 200.f, 12.f);
+	_sistema->agregarFuerza(_resorte, _objetivo);
 }
 
 void EscenaJuego::crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa)
@@ -249,6 +249,7 @@ void EscenaJuego::limpiarNivel()
 	_planetas.clear();
 	delete _ancla; _ancla = nullptr;
 	delete _muelle; _muelle = nullptr;
+	delete _resorte; _resorte = nullptr;
 	delete _particulasNivel; _particulasNivel = nullptr;
 
 	_nivelSuperado = false;
@@ -267,13 +268,13 @@ void EscenaJuego::cargarNivel(int n)
 	{
 	case 1:
 		crearPlaneta(Vector3D(0.0f, 15.0f, 0.0f), 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
-		crearObjetivo(Vector3D(30.f, 7.f, 0.f));
+		crearObjetivo(Vector3D(-15.f, 15.f, 0.f));
 
 		crearAsteroide(Vector3D(-12.f, 22.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
 		crearAsteroide(Vector3D(-6.f, 9.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
 		crearAsteroide(Vector3D(14.f, 24.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
 
-		crearNebulosa(Vector3D(-15.f, 15.f, 0.f), 5.f, 0.7f, 0.01f);
+		//crearNebulosa(Vector3D(-15.f, 15.f, 0.f), 5.f, 0.7f, 0.01f);
 		break;
 	default:
 		break;
