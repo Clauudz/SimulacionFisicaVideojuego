@@ -171,7 +171,7 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
 	_sistema->agregar(_objetivo);
 
-	_resorte = new ResorteSR(posAncla, L_RESORTE, 160.f, 400.f, 1.5f, 40.f, 200.f, 12.f);
+	_resorte = new ResorteSR(posAncla, L_RESORTE, 80.f, 400.f, 1.1f, 40.f, 200.f, 12.f);
 	_sistema->agregarFuerza(_resorte, _objetivo);
 }
 
