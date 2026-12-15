@@ -36,6 +36,7 @@ void EscenaJuego::update(double dt)
 {
 	if (!_sistema) return;
 	_sistema->update(static_cast<float>(dt));
+	if (_objetivo && _dibujo) _dibujo->actualizar(_ancla->getPosicion(), _objetivo->getActor()->getGlobalPose(), L_RESORTE, MITAD_OBJETIVO);
 	_particulas->update(dt);
 	_particulasNivel->update(dt);
 
@@ -160,7 +161,7 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posAncla), { 0.5f, 0.5f, 0.5f }, Vector4(0.63f, 0.36f, 0.5f, 1.f));
 
 	Vector3D posi2(posAncla.x, posAncla.y + L_RESORTE, posAncla.z);
-	Vector3 mitades(0.7f, 0.7f, 0.7f);
+	Vector3 mitades(MITAD_OBJETIVO, MITAD_OBJETIVO, MITAD_OBJETIVO);
 	float masaObj = 1.f;
 	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
 	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posi2),
@@ -173,6 +174,8 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 
 	_resorte = new ResorteSR(posAncla, L_RESORTE, 80.f, 400.f, 1.1f, 40.f, 200.f, 12.f);
 	_sistema->agregarFuerza(_resorte, _objetivo);
+
+	_dibujo = new DibujoMuelle(0.12f);
 }
 
 void EscenaJuego::crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa)
@@ -250,6 +253,7 @@ void EscenaJuego::limpiarNivel()
 	delete _ancla; _ancla = nullptr;
 	delete _muelle; _muelle = nullptr;
 	delete _resorte; _resorte = nullptr;
+	delete _dibujo; _dibujo = nullptr;
 	delete _particulasNivel; _particulasNivel = nullptr;
 
 	_nivelSuperado = false;

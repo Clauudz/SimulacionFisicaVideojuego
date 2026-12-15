@@ -10,6 +10,7 @@
 #include "ResorteSR.h"
 #include "SistemaParticulas.h"
 #include "NebulosaSR.h"
+#include "DibujoMuelle.h"
 
 using namespace physx;
 
@@ -33,6 +34,7 @@ private:
     static constexpr float RADIO_PROYECTIL = 0.5f;
     static constexpr float L_RESORTE = 3.f;
     static constexpr int NUM_NIVELES = 1;
+    static constexpr float MITAD_OBJETIVO = 0.7f;
     const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 
     SistemaSolidoRigido* _sistema = nullptr;
@@ -44,6 +46,7 @@ private:
     //objetivo
     SolidoRigido* _ancla = nullptr;
     SolidoRigido* _objetivo = nullptr;
+    DibujoMuelle* _dibujo;
     MuelleSR* _muelle = nullptr;
     ResorteSR* _resorte = nullptr;
 

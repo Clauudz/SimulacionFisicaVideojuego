@@ -264,6 +264,7 @@
   <ItemGroup>
     <ClCompile Include="callbacks.cpp" />
     <ClCompile Include="Canon.cpp" />
+    <ClCompile Include="DibujoMuelle.cpp" />
     <ClCompile Include="Distribucion.h" />
     <ClCompile Include="EscenaJuego.cpp" />
     <ClCompile Include="Generador.cpp" />
@@ -300,6 +301,7 @@
     <ClInclude Include="callbacks.hpp" />
     <ClInclude Include="Canon.h" />
     <ClInclude Include="core.hpp" />
+    <ClInclude Include="DibujoMuelle.h" />
     <ClInclude Include="EmptyScene.h" />
     <ClInclude Include="EscenaJuego.h" />
     <ClInclude Include="ForceGenerator.h" />

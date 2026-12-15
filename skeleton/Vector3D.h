@@ -47,6 +47,10 @@ public:
 		return Vector3D(x - v.x, y - v.y, z - v.z);
 	}
 
+	Vector3D operator-() const {
+		return Vector3D(-x, -y, -z);
+	}
+
 	Vector3D operator*(float n) const {
 		return Vector3D(x * n, y * n, z * n);
 	}
@@ -63,8 +67,19 @@ public:
 		return *this;
 	}
 
+	Vector3D& operator-=(const Vector3D& v) {
+		x -= v.x;
+		y -= v.y;
+		z -= v.z;
+
+		return *this;
+	}
+
 	operator physx::PxVec3() const {
 		return physx::PxVec3(x, y, z);
 	}
 };
 
+inline Vector3D operator*(float n, const Vector3D& v) {
+	return v * n;
+}
