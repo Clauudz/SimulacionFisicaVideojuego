@@ -20,7 +20,12 @@ void ResorteSR::updateForce(SolidoRigido* solido)
 	float theta = 2.f * atan2(quat.z, quat.w);
 	float objTheta = -atan2(desp.x, l0);
 	float omega = d->getAngularVelocity().z;
-	d->addTorque({ 0.f, 0.f, -kTheta * (theta - objTheta) - bTheta * omega });
+
+	float diff = theta - objTheta;
+	while (diff > physx::PxPi) diff -= 2.f * physx::PxPi;
+	while (diff < -physx::PxPi) diff += 2.f * physx::PxPi;
+
+	d->addTorque({ 0.f, 0.f, -kTheta * diff - bTheta * omega });
 
 	Vector3D fuerza(-kx * desp.x - amortiguamientoX * vel.x, -ky * desp.y - amortiguamientoY * vel.y, 0.f);
 	d->addForce(fuerza);

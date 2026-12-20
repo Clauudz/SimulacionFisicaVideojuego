@@ -25,7 +25,9 @@ void Prediccion::calcular(Vector3D pos, Vector3D vel, const std::vector<Planeta>
 	bool choca = false;
 
 	int paso = 1;
-	while (paso <= N_PASOS && !choca) {
+	float recorrido = 0.f;
+	float siguientePunto = SEPARACION;
+	while (paso <= N_PASOS && !choca && recorrido < LONGITUD_MAX) {
 
 		//la aceleracion total empieza en cero y suma la de cada planeta
 		Vector3D a(0.f, 0.f, 0.f);
@@ -37,15 +39,17 @@ void Prediccion::calcular(Vector3D pos, Vector3D vel, const std::vector<Planeta>
 		vel = vel + a * dt;
 		pos = pos + vel * dt;
 
+		recorrido += (vel * dt).magnitude();
+
 		// choca?
 		for (const Planeta& pl : planetas) {
 			if ((pos - pl.centro).magnitude() < pl.radio + radioProyectil) choca = true;
 		}
 
-		// cada CADA pasos colocar un punto
-		if (paso % CADA == 0 && punto < N_PUNTOS) {
+		if (recorrido >= siguientePunto && punto < N_PUNTOS) {
 			_puntos[punto].p = pos;
 			++punto;
+			siguientePunto += SEPARACION;   // LONGITUD_MAX / N_PUNTOS
 		}
 
 		paso++;

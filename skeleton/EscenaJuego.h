@@ -33,7 +33,7 @@ private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
     static constexpr float L_RESORTE = 3.f;
-    static constexpr int NUM_NIVELES = 1;
+    static constexpr int NUM_NIVELES = 2;
     static constexpr float MITAD_OBJETIVO = 0.7f;
     const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 

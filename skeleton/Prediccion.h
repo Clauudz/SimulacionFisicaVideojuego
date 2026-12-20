@@ -15,10 +15,12 @@ public:
 	void calcular(Vector3D pos, Vector3D vel, const std::vector<Planeta>& planetas);
 
 private:
-	static constexpr int N_PASOS = 90;
+	static constexpr int N_PASOS = 600;
 	static constexpr int CADA = 3; //dibujar uno cada 3 pasos
-	static constexpr int N_PUNTOS = N_PASOS / CADA;
+	static constexpr int N_PUNTOS = 20;
 	static constexpr float RADIO_PUNTOS = 0.15f;
+	static constexpr float LONGITUD_MAX = 25.f;
+	static constexpr float SEPARACION = LONGITUD_MAX / N_PUNTOS;
 
 	float radioProyectil;
 

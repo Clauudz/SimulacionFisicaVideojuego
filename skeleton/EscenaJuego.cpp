@@ -175,7 +175,7 @@ void EscenaJuego::crearObjetivo(Vector3D posAncla)
 		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
 		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
 		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
-	_sistema->agregar(_objetivo);
+	//_sistema->agregar(_objetivo);
 
 	_resorte = new ResorteSR(posAncla, L_RESORTE, 80.f, 400.f, 1.1f, 40.f, 200.f, 12.f);
 	_sistema->agregarFuerza(_resorte, _objetivo);
@@ -254,7 +254,7 @@ void EscenaJuego::limpiarNivel()
 	delete _sistema; _sistema = nullptr;
 	for (NebulosaSR * neb : _nebulosas) delete neb;
 	_nebulosas.clear();
-	_objetivo = nullptr;
+	delete _objetivo; _objetivo = nullptr;
 	for (Planeta const& pl : _planetas) {
 		delete pl.cuerpo;
 		delete pl.gravedad;
@@ -281,14 +281,20 @@ void EscenaJuego::cargarNivel(int n)
 	switch (n)
 	{
 	case 1:
-		crearPlaneta(Vector3D(0.0f, 15.0f, 0.0f), 2.f, 1000.0f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
-		crearObjetivo(Vector3D(-15.f, 15.f, 0.f));
+		crearPlaneta(Vector3D(0.f, 15.f, 0.f), 3.f, 1000.f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
+		crearObjetivo(Vector3D(35.f, 8.f, 0.f));// el objetivo queda en (35, 11)
+		break;
+	case 2:
+		//dos planetas: uno pequeño arriba y uno grande y pesado abajo
+		crearPlaneta(Vector3D(-5.f, 26.f, 0.f), 2.5f, 800.f, Vector4(0.4f, 0.7f, 1.0f, 1.f)); // azul
+		crearPlaneta(Vector3D(14.f, 6.f, 0.f), 3.5f, 1800.f, Vector4(0.9f, 0.3f, 0.2f, 1.f));// rojo
+		crearObjetivo(Vector3D(42.f, 24.f, 0.f));// objetivo en (42, 27)
 
-		crearAsteroide(Vector3D(-12.f, 22.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
-		crearAsteroide(Vector3D(-6.f, 9.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
-		crearAsteroide(Vector3D(14.f, 24.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
-
-		//crearNebulosa(Vector3D(-15.f, 15.f, 0.f), 5.f, 0.7f, 0.01f);
+		crearAsteroide(Vector3D(-14.f, 8.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
+		crearAsteroide(Vector3D(2.f, 14.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
+		crearAsteroide(Vector3D(22.f, 20.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
+		crearAsteroide(Vector3D(28.f, 10.f, 0.f), FormaAsteroide::Esfera, 2.f, 2.f);
+		crearAsteroide(Vector3D(8.f, 32.f, 0.f), FormaAsteroide::Caja, 2.f, 4.f);
 		break;
 	default:
 		break;

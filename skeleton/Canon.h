@@ -6,7 +6,7 @@
 class Canon
 {
 private:
-	static constexpr float IMPULSO_MIN = 1.f;
+	static constexpr float IMPULSO_MIN = 4.f;
 	static constexpr float IMPULSO_MAX = 100.f;
 	static constexpr float MASA_MIN = 1.f;
 	static constexpr float MASA_MAX = 1000.f;
