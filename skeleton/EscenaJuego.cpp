@@ -2,10 +2,13 @@
 #include <PxPhysicsAPI.h>
 #include <ctype.h>
 #include <cstring>
+#include <sstream>
+#include <iomanip>
 #include <iostream>
 
 extern physx::PxScene* gScene;// esta definida en main (con extern dices q gScene existe pero no aqui)
 extern physx::PxPhysics* gPhysics;
+extern std::string display_text;
 
 void EscenaJuego::init()
 {
@@ -71,10 +74,12 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 	case 'J': //girar
 		_canon->girar(PxPi / 36.f);
 		actualizarPrediccion();
+		mostrarEstado();
 		break;
 	case 'L': //girar
 		_canon->girar(-(PxPi / 36.f));
 		actualizarPrediccion();
+		mostrarEstado();
 		break;
 	case 'I': //mas impulso
 		_canon->cambiarImpulso(1.2f);
@@ -230,7 +235,12 @@ void EscenaJuego::crearNebulosa(Vector3D centro, float radio, float k1, float k2
 
 void EscenaJuego::mostrarEstado()
 {
-	std::cout << "Impulso: " << _canon->getImpulso() << "   Masa: " << _canon->getMasa() << std::endl;
+	std::ostringstream ss;
+	ss << "Nivel " << _nivelActual << "\n"
+		<< "Angulo " << _canon->getAnguloGrados() << " grados   "
+		<< "Impulso " << _canon->getImpulso() << "   "
+		<< "Masa " << _canon->getMasa();
+	display_text = ss.str();
 }
 
 void EscenaJuego::actualizarPrediccion()
@@ -284,4 +294,5 @@ void EscenaJuego::cargarNivel(int n)
 		break;
 	}
 	actualizarPrediccion();
+	mostrarEstado();
 }

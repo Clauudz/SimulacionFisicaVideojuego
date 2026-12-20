@@ -30,6 +30,7 @@ public:
 
 	float getImpulso() const { return impulso; }
 	float getMasa() { return masa; }
+	float getAnguloGrados() const { return angulo * 180.f / physx::PxPi; }
 
 	void cambiarImpulso(float factor);
 	void cambiarMasa(float factor);

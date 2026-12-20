@@ -287,8 +287,8 @@ void startRender(const PxVec3& cameraEye, const PxVec3& cameraDir, PxReal clipNe
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 	// Display text
-	glColor4f(1.0f, 0.2f, 0.2f, 1.0f);
-	drawText(display_text, 0, 0);
+	//glColor4f(1.0f, 0.2f, 0.2f, 1.0f);
+	drawText(display_text, 15, 10);
 
 	// Setup camera
 	glMatrixMode(GL_PROJECTION);
@@ -384,25 +384,50 @@ void finishRender()
 
 void drawText(const std::string& text, int x, int y)
 {
+	//Coordenadas en pixeles reales de la ventana, antes eran fijos 0, 512
+	int w = glutGet(GLUT_WINDOW_WIDTH);
+	int h = glutGet(GLUT_WINDOW_HEIGHT);
+
 	glMatrixMode(GL_PROJECTION);
-	double matrix[16];
-	glGetDoublev(GL_PROJECTION_MATRIX, matrix);
-	glLoadIdentity();
-	glOrtho(0, 512, 0, 512, -5, 5);
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
 	glPushMatrix();
-	//glLoadIdentity();
-	glRasterPos2i(x, y);
+	glLoadIdentity();
+	glOrtho(0, w, 0, h, -5, 5);
+	glMatrixMode(GL_MODELVIEW);
+	glPushMatrix();
+	glLoadIdentity();
 
-	int length = text.length();
+	glDisable(GL_LIGHTING); //si no, la luz cambia el color del texto
+	glDisable(GL_DEPTH_TEST);
 
-	for (int i = 0; i < length; i++) {
-		glutBitmapCharacter(GLUT_BITMAP_9_BY_15, (int)text[i]);
+	void* fuente = GLUT_BITMAP_HELVETICA_18;
+	const int altoLinea = 24;
+
+	int linea = 0;
+	size_t inicio = 0;
+	while (inicio <= text.size()) {
+		size_t fin = text.find('\n', inicio);
+		if (fin == std::string::npos) fin = text.size();
+		std::string s = text.substr(inicio, fin - inicio);
+
+		int py = h - y - altoLinea * (linea + 1); //contando desde arriba
+
+		glColor3f(0.f, 0.f, 0.f);// sombra
+		glRasterPos2i(x + 2, py - 2);
+		for (char c : s) glutBitmapCharacter(fuente, c);
+
+		glColor3f(1.f, 1.f, 1.f); // texto
+		glRasterPos2i(x, py);
+		for (char c : s) glutBitmapCharacter(fuente, c);
+
+		++linea;
+		inicio = fin + 1;
 	}
+
+	glEnable(GL_DEPTH_TEST);
+	glEnable(GL_LIGHTING);
 	glPopMatrix();
 	glMatrixMode(GL_PROJECTION);
-	glLoadMatrixd(matrix);
+	glPopMatrix();
 	glMatrixMode(GL_MODELVIEW);
 }
 
