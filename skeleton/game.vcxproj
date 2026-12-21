@@ -267,6 +267,7 @@
     <ClCompile Include="DibujoMuelle.cpp" />
     <ClCompile Include="Distribucion.h" />
     <ClCompile Include="EscenaJuego.cpp" />
+    <ClCompile Include="FondoEstrellas.cpp" />
     <ClCompile Include="Generador.cpp" />
     <ClCompile Include="GravedadPlanetariaSR.cpp" />
     <ClCompile Include="main.cpp" />
@@ -304,6 +305,7 @@
     <ClInclude Include="DibujoMuelle.h" />
     <ClInclude Include="EmptyScene.h" />
     <ClInclude Include="EscenaJuego.h" />
+    <ClInclude Include="FondoEstrellas.h" />
     <ClInclude Include="ForceGenerator.h" />
     <ClInclude Include="Generador.h" />
     <ClInclude Include="GravedadPlanetariaSR.h" />

@@ -11,6 +11,7 @@
 #include "SistemaParticulas.h"
 #include "NebulosaSR.h"
 #include "DibujoMuelle.h"
+#include "FondoEstrellas.h"
 
 using namespace physx;
 
@@ -44,6 +45,7 @@ private:
     Prediccion* _prediccion = nullptr;
     std::vector<Planeta> _planetas;
     std::vector<NebulosaSR*> _nebulosas;
+    FondoEstrellas* _estrellas = nullptr;
 
     //objetivo
     SolidoRigido* _ancla = nullptr;

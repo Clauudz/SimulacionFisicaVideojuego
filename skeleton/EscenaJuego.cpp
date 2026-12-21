@@ -32,6 +32,9 @@ void EscenaJuego::init()
 	_genExplosion->setColores(Vector4(1.f, 0.95f, 0.6f, 1.f),// amarillo casi blanco
 		Vector4(0.5f, 0.05f, 0.f, 1.f));// rojo oscuro
 
+	//estrellas de fondo
+	_estrellas = new FondoEstrellas();
+
 	cargarNivel(1);
 }
 
@@ -141,6 +144,7 @@ void EscenaJuego::cleanup()
 	delete _prediccion; _prediccion = nullptr;
 	delete _particulas; _particulas = nullptr;
 	delete _genExplosion; _genExplosion = nullptr;
+	delete _estrellas; _estrellas = nullptr;
 
 	gScene->setGravity(physx::PxVec3(0.0f, -9.8f, 0.0f)); //dejarla como estaba
 }
@@ -258,7 +262,7 @@ void EscenaJuego::crearNebulosa(Vector3D centro, float radio, float k1, float k2
 void EscenaJuego::mostrarEstado()
 {
 	std::ostringstream ss;
-	ss << "Nivel " << _nivelActual << "\n"
+	ss << std::fixed << std::setprecision(1) << "Nivel " << _nivelActual << "\n"
 		<< "Angulo " << _canon->getAnguloGrados() << " grados   "
 		<< "Impulso " << _canon->getImpulso() << "   "
 		<< "Masa " << _canon->getMasa();

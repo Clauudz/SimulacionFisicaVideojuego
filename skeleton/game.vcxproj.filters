@@ -91,6 +91,9 @@
     <ClCompile Include="DibujoMuelle.cpp">
       <Filter>JuegoFinal</Filter>
     </ClCompile>
+    <ClCompile Include="FondoEstrellas.cpp">
+      <Filter>JuegoFinal</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -195,6 +198,9 @@
       <Filter>JuegoFinal</Filter>
     </ClInclude>
     <ClInclude Include="DibujoMuelle.h">
+      <Filter>JuegoFinal</Filter>
+    </ClInclude>
+    <ClInclude Include="FondoEstrellas.h">
       <Filter>JuegoFinal</Filter>
     </ClInclude>
   </ItemGroup>
