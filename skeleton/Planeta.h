@@ -7,4 +7,5 @@ struct Planeta {
 	GravedadPlanetariaSR* gravedad;
 	Vector3D centro;
 	float radio;
+	RenderItem* atmosfera;
 };

@@ -165,8 +165,11 @@ void EscenaJuego::onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
 void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color)
 {
 	SolidoRigido* planeta = SistemaSolidoRigido::crearEsferaEstatica(gPhysics, gScene, PxTransform(centro), radio, color);
+	Vector4 colorAtm(color.x * 0.6f, color.y * 0.6f, color.z * 0.6f, 0.5f); // alfa < 1 hace q se dibuja en alambre
+	RenderItem* atm = new RenderItem(CreateShape(physx::PxSphereGeometry(radio * 1.4f)),
+		planeta->getActor(), colorAtm);
 	GravedadPlanetariaSR* gravPlaneta = new GravedadPlanetariaSR(centro, masa, RADIO_INFLUENCIA, radio/2.f);
-	_planetas.push_back({ planeta, gravPlaneta, centro, radio });
+	_planetas.push_back({ planeta, gravPlaneta, centro, radio, atm });
 }
 
 void EscenaJuego::crearObjetivo(Vector3D posAncla, Soporte s)
@@ -284,6 +287,7 @@ void EscenaJuego::limpiarNivel()
 	for (Planeta const& pl : _planetas) {
 		delete pl.cuerpo;
 		delete pl.gravedad;
+		pl.atmosfera->release();
 	}
 	_planetas.clear();
 	delete _ancla; _ancla = nullptr;
