@@ -11,7 +11,7 @@ public:
 	DibujoMuelle(float r);
 	~DibujoMuelle();
 
-	void actualizar(Vector3D ancla, const physx::PxTransform& poseObjetivo, float l0, float mitadCaja);
+	void actualizar(Vector3D ancla, const physx::PxTransform& poseObjetivo, float l0, float mitadCaja, bool colgado);
 private:
 	static constexpr int N = 12;
 

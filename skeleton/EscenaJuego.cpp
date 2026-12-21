@@ -39,7 +39,12 @@ void EscenaJuego::update(double dt)
 {
 	if (!_sistema) return;
 	_sistema->update(static_cast<float>(dt));
-	if (_objetivo && _dibujo) _dibujo->actualizar(_ancla->getPosicion(), _objetivo->getActor()->getGlobalPose(), L_RESORTE, MITAD_OBJETIVO);
+	if (_objetivo && _dibujo) {
+		bool colgado = (_soporte == Soporte::Colgado);
+		float l0 = colgado ? L_MUELLE : L_RESORTE;
+		_dibujo->actualizar(_ancla->getPosicion(), _objetivo->getActor()->getGlobalPose(),
+			l0, MITAD_OBJETIVO, colgado);
+	}
 	_particulas->update(dt);
 	_particulasNivel->update(dt);
 
@@ -160,25 +165,42 @@ void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4
 	_planetas.push_back({ planeta, gravPlaneta, centro, radio });
 }
 
-void EscenaJuego::crearObjetivo(Vector3D posAncla)
+void EscenaJuego::crearObjetivo(Vector3D posAncla, Soporte s)
 {
+	_soporte = s;
+
+	Vector3D posObj = (s == Soporte::Resorte)
+		? Vector3D(posAncla.x, posAncla.y + L_RESORTE, posAncla.z)
+		: Vector3D(posAncla.x, posAncla.y - (L_MUELLE + AMPLITUD_MUELLE), posAncla.z);
+
 	//objetivo
 	_ancla = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(posAncla), { 0.5f, 0.5f, 0.5f }, Vector4(0.63f, 0.36f, 0.5f, 1.f));
-
-	Vector3D posi2(posAncla.x, posAncla.y + L_RESORTE, posAncla.z);
 	Vector3 mitades(MITAD_OBJETIVO, MITAD_OBJETIVO, MITAD_OBJETIVO);
 	float masaObj = 1.f;
 	Vector3 inercia = SolidoRigido::calcularInerciaCaja(masaObj, mitades);
-	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posi2),
+	_objetivo = SistemaSolidoRigido::crearCajaDinamicaInerciaManual(gPhysics, gScene, PxTransform(posObj),
 		mitades, masaObj, inercia, Vector4(0.2f, 0.8f, 1.0f, 1.0f), -1.f);
-	_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
-		PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
-		PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
-		PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
-	//_sistema->agregar(_objetivo);
 
-	_resorte = new ResorteSR(posAncla, L_RESORTE, 80.f, 400.f, 1.1f, 40.f, 200.f, 12.f);
-	_sistema->agregarFuerza(_resorte, _objetivo);
+	if (s == Soporte::Resorte) {
+			_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
+			PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
+			PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
+			PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
+		//_sistema->agregar(_objetivo);
+
+		_resorte = new ResorteSR(posAncla, L_RESORTE, 80.f, 400.f, 1.1f, 40.f, 200.f, 12.f);
+		_sistema->agregarFuerza(_resorte, _objetivo);
+	}
+	else {
+		_objetivo->comprobarDinamico()->setRigidDynamicLockFlags(
+			PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |
+			PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |
+			PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y |
+			PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z);
+
+		_muelle = new MuelleSR(posAncla, 4.f, L_MUELLE, 0.2f);
+		_sistema->agregarFuerza(_muelle, _objetivo);
+	}
 
 	_dibujo = new DibujoMuelle(0.12f);
 }
@@ -282,19 +304,25 @@ void EscenaJuego::cargarNivel(int n)
 	{
 	case 1:
 		crearPlaneta(Vector3D(0.f, 15.f, 0.f), 3.f, 1000.f, Vector4(1.0f, 0.6f, 0.1f, 1.0f));
-		crearObjetivo(Vector3D(35.f, 8.f, 0.f));// el objetivo queda en (35, 11)
+		crearObjetivo(Vector3D(35.f, 8.f, 0.f), Soporte::Resorte);// el objetivo queda en (35, 11)
 		break;
 	case 2:
 		//dos planetas: uno pequeño arriba y uno grande y pesado abajo
 		crearPlaneta(Vector3D(-5.f, 26.f, 0.f), 2.5f, 800.f, Vector4(0.4f, 0.7f, 1.0f, 1.f)); // azul
 		crearPlaneta(Vector3D(14.f, 6.f, 0.f), 3.5f, 1800.f, Vector4(0.9f, 0.3f, 0.2f, 1.f));// rojo
-		crearObjetivo(Vector3D(42.f, 24.f, 0.f));// objetivo en (42, 27)
+		crearObjetivo(Vector3D(42.f, 24.f, 0.f), Soporte::Resorte);// objetivo en (42, 27)
 
 		crearAsteroide(Vector3D(-14.f, 8.f, 0.f), FormaAsteroide::Esfera, 2.f, 3.f);
 		crearAsteroide(Vector3D(2.f, 14.f, 0.f), FormaAsteroide::Caja, 2.f, 3.f);
 		crearAsteroide(Vector3D(22.f, 20.f, 0.f), FormaAsteroide::Capsula, 2.f, 3.f);
 		crearAsteroide(Vector3D(28.f, 10.f, 0.f), FormaAsteroide::Esfera, 2.f, 2.f);
 		crearAsteroide(Vector3D(8.f, 32.f, 0.f), FormaAsteroide::Caja, 2.f, 4.f);
+		break;
+	case 3:
+		crearPlaneta(Vector3D(8.f, 8.f, 0.f), 3.f, 1500.f, Vector4(0.9f, 0.6f, 0.2f, 1.f)); // grande, abajo
+		crearPlaneta(Vector3D(22.f, 34.f, 0.f), 2.f, 600.f, Vector4(0.5f, 0.9f, 0.6f, 1.f)); // pequeno, arriba
+		crearNebulosa(Vector3D(-10.f, 18.f, 0.f), 6.f, 0.7f, 0.01f); //justo delante del cañon
+		crearObjetivo(Vector3D(40.f, 32.f, 0.f), Soporte::Colgado);// oscila entre y = 25 y 29
 		break;
 	default:
 		break;

@@ -33,8 +33,10 @@ private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
     static constexpr float L_RESORTE = 3.f;
-    static constexpr int NUM_NIVELES = 2;
+    static constexpr int NUM_NIVELES = 3;
     static constexpr float MITAD_OBJETIVO = 0.7f;
+    static constexpr float L_MUELLE = 5.f;
+    static constexpr float AMPLITUD_MUELLE = 2.f;
     const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 
     SistemaSolidoRigido* _sistema = nullptr;
@@ -62,9 +64,12 @@ private:
     float _tiempoCambio = 0.f;
 
     enum class FormaAsteroide { Esfera, Caja, Capsula };
+    enum class Soporte { Resorte, Colgado };
+
+    Soporte _soporte = Soporte::Resorte;
 
     void crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color);
-    void crearObjetivo(Vector3D posAncla);
+    void crearObjetivo(Vector3D posAncla, Soporte s);
     void crearAsteroide(Vector3D pos, FormaAsteroide forma, float tamano, float masa);
     void crearNebulosa(Vector3D centro, float radio, float k1, float k2);
 

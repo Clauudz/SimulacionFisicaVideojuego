@@ -17,12 +17,13 @@ DibujoMuelle::~DibujoMuelle()
 	}
 }
 
-void DibujoMuelle::actualizar(Vector3D ancla, const physx::PxTransform& poseObjetivo, float l0, float mitadCaja)
+void DibujoMuelle::actualizar(Vector3D ancla, const physx::PxTransform& poseObjetivo, float l0, float mitadCaja, bool colgado)
 {
-	Vector3D arriba = poseObjetivo.q.rotate(physx::PxVec3(0.f, 1.f, 0.f));
+	float signo = colgado ? -1.f : 1.f;
 
+	Vector3D arriba = poseObjetivo.q.rotate(physx::PxVec3(0.f, 1.f, 0.f)) * signo;
 	Vector3D p0 = ancla;
-	Vector3D p1 = p0 + Vector3D(0.f, l0/3.f, 0.f);
+	Vector3D p1 = p0 + Vector3D(0.f, signo * l0/3.f, 0.f);
 	Vector3D p3 = poseObjetivo.p - arriba * mitadCaja;   // centro de la caja - arriba * mitadCaja
 	Vector3D p2 = p3 - arriba * (l0/3.f);   // p3 - arriba * (l0/3)
 
