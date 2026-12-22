@@ -42,6 +42,35 @@ void EscenaJuego::update(double dt)
 {
 	if (!_sistema) return;
 	_sistema->update(static_cast<float>(dt));
+
+	int planetaRoto = -1; // -1 = ninguno
+
+	for (auto s : _sistema->getSolidos()) {
+		const char* nombre = s->getActor()->getName();
+		if (nombre == nullptr || strcmp(nombre, "proyectil") != 0) continue;
+
+		PxRigidDynamic* d = s->comprobarDinamico();
+		Vector3D pos = s->getPosicion();
+		Vector3D vel = d->getLinearVelocity();
+		float v = vel.magnitude();
+
+		for (int i = 0; i < (int)_planetas.size(); ++i) {
+			const Planeta& pl = _planetas[i];
+			Vector3D vec = pl.centro - pos;
+			float dist = vec.magnitude(); // del proyectil al centro del planeta
+			float umbral = pl.radio + RADIO_PROYECTIL + (v * static_cast<float>(dt));// R + radio del proyectil + lo que avanza en un paso
+			if (dist < umbral) {
+				float ek = 1.f / 2.f * d->getMass() * (v * v);// 1/2 m v^2
+				float u = 3 * pl.gravedad->getG() * (pl.masa * pl.masa) / (5.f * pl.radio);// 3 G M^2 / (5 R)
+				if (ek > u) planetaRoto = i;
+			}
+		}
+	}
+
+	if (planetaRoto >= 0) {
+		destruirPlaneta(planetaRoto);
+	}
+
 	if (_objetivo && _dibujo) {
 		bool colgado = (_soporte == Soporte::Colgado);
 		float l0 = colgado ? L_MUELLE : L_RESORTE;
@@ -169,7 +198,7 @@ void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4
 	RenderItem* atm = new RenderItem(CreateShape(physx::PxSphereGeometry(radio * 1.4f)),
 		planeta->getActor(), colorAtm);
 	GravedadPlanetariaSR* gravPlaneta = new GravedadPlanetariaSR(centro, masa, RADIO_INFLUENCIA, radio/2.f);
-	_planetas.push_back({ planeta, gravPlaneta, centro, radio, atm });
+	_planetas.push_back({ planeta, gravPlaneta, centro, radio, atm, masa });
 }
 
 void EscenaJuego::crearObjetivo(Vector3D posAncla, Soporte s)
@@ -337,4 +366,23 @@ void EscenaJuego::cargarNivel(int n)
 	}
 	actualizarPrediccion();
 	mostrarEstado();
+}
+
+void EscenaJuego::destruirPlaneta(int i)
+{
+	Planeta pl = _planetas[i];
+	_sistema->quitarFuerza(pl.gravedad);
+	delete pl.gravedad; delete pl.cuerpo;
+	pl.atmosfera->release();
+
+	Vector3D centro = pl.centro;
+	_planetas.erase(_planetas.begin() + i);
+
+	_genExplosion->setPosicion(centro);
+	_particulas->addParticulas(_genExplosion->generar());
+	_particulas->addParticulas(_genExplosion->generar());
+	_particulas->addParticulas(_genExplosion->generar());
+	_particulas->dispararExplosion(centro, 200.f, 20.f, 0.3);
+
+	actualizarPrediccion();
 }

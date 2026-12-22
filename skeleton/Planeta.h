@@ -8,4 +8,5 @@ struct Planeta {
 	Vector3D centro;
 	float radio;
 	RenderItem* atmosfera;
+	float masa;
 };

@@ -80,5 +80,7 @@ private:
 
     void limpiarNivel();
     void cargarNivel(int n);
+
+    void destruirPlaneta(int i);
 };
 

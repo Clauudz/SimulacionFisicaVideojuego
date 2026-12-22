@@ -72,6 +72,8 @@ public:
 class ExplosionGenerator : public ForceGenerator
 {
 private:
+	static constexpr float EPS = 1.f;
+
 	float K;
 	Vector3D centro;
 	float R;
@@ -86,7 +88,7 @@ public:
 		float r = diff.magnitude();
 		if (r < R) {
 			double t = tTotal - tInicio;
-			Vector3D fuerza = diff.normalize() * K / (r * r) * std::exp( - (t / tau));
+			Vector3D fuerza = diff.normalize() * K / (r * r + EPS * EPS) * std::exp( - (t / tau));
 			par->aplicarFuerza(fuerza);
 		}
 	}
