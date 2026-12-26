@@ -158,7 +158,9 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 			_sistema->agregarFuerza(neb, p);
 		}
 
+		_disparos++;
 		_recarga = TIEMPO_DISPAROS;
+		mostrarEstado();
 	}
 		break;
 	case 'R':
@@ -302,7 +304,8 @@ void EscenaJuego::mostrarEstado()
 	ss << std::fixed << std::setprecision(1) << "Nivel " << _nivelActual << "\n"
 		<< "Angulo " << _canon->getAnguloGrados() << " grados   "
 		<< "Impulso " << _canon->getImpulso() << "   "
-		<< "Masa " << _canon->getMasa();
+		<< "Masa " << _canon->getMasa() << "\n"
+		<< "Disparos: " << _disparos;
 	display_text = ss.str();
 }
 
@@ -341,6 +344,7 @@ void EscenaJuego::cargarNivel(int n)
 	_sistema->setLimites(LIMITES_NIVEL);
 	_particulasNivel = new SistemaParticulas();
 	_particulasNivel->setLimites(LIMITES_NIVEL);
+	_disparos = 0;
 
 	switch (n)
 	{

@@ -57,6 +57,7 @@ private:
 
     bool _impacto = false;
     float _recarga = 0.f;
+    int _disparos = 0;
 
     //particulas
     SistemaParticulas* _particulas = nullptr;
