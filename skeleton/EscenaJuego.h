@@ -38,6 +38,7 @@ private:
     static constexpr float MITAD_OBJETIVO = 0.7f;
     static constexpr float L_MUELLE = 5.f;
     static constexpr float AMPLITUD_MUELLE = 2.f;
+    static constexpr float TIEMPO_DISPAROS = 0.8f;
     const Limites LIMITES_NIVEL = { Vector3D(-70.f, -28.f, -10.f), Vector3D(70.f, 58.f, 10.f) };
 
     SistemaSolidoRigido* _sistema = nullptr;
@@ -55,6 +56,7 @@ private:
     ResorteSR* _resorte = nullptr;
 
     bool _impacto = false;
+    float _recarga = 0.f;
 
     //particulas
     SistemaParticulas* _particulas = nullptr;

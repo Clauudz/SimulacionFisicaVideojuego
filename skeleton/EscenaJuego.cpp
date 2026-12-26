@@ -102,6 +102,8 @@ void EscenaJuego::update(double dt)
 			cargarNivel(siguiente);
 		}
 	}
+
+	if (_recarga > 0.f) _recarga -= static_cast<float>(dt);
 }
 
 void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
@@ -140,9 +142,10 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 		break;
 	case ' ':
 	{
+		if (_recarga > 0.f) return;
 		if (!_sistema) return;
 
-		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), RADIO_PROYECTIL, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 30.f);
+		SolidoRigido* p = SistemaSolidoRigido::crearEsferaDinamica(gPhysics, gScene, PxTransform(_canon->getBoca()), RADIO_PROYECTIL, _canon->getMasa(), Vector4(0.7f, 0.1f, 0.34f, 1.0f), 20.f);
 		p->comprobarDinamico()->addForce(_canon->getDireccion() * _canon->getImpulso(), PxForceMode::eIMPULSE);
 		p->getActor()->setName("proyectil");
 
@@ -154,6 +157,8 @@ void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
 		for (NebulosaSR* neb : _nebulosas) {
 			_sistema->agregarFuerza(neb, p);
 		}
+
+		_recarga = TIEMPO_DISPAROS;
 	}
 		break;
 	case 'R':
