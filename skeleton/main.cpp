@@ -218,6 +218,10 @@ void onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
 		SceneManager::instance().getCurrentScene()->onCollision(actor1, actor2);
 }
 
+void mouseMove(int x, int y) {
+	if (SceneManager::instance().getCurrentScene() != nullptr)
+		SceneManager::instance().getCurrentScene()->mouseMove(x, y);
+}
 
 int main(int, const char*const*)
 {

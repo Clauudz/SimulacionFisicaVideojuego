@@ -104,6 +104,12 @@ void EscenaJuego::update(double dt)
 	}
 
 	if (_recarga > 0.f) _recarga -= static_cast<float>(dt);
+
+	if (_ratonSeMueve) {
+		_canon->setAngulo(_anguloPedido);
+		actualizarPrediccion();
+		mostrarEstado();
+	}
 }
 
 void EscenaJuego::keyPress(unsigned char key, const physx::PxTransform& camera)
@@ -196,6 +202,26 @@ void EscenaJuego::onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
 		const char* nombre = actor1->getName();
 		if (nombre != nullptr && strcmp(nombre, "proyectil") == 0) _impacto = true;
 	}
+}
+
+void EscenaJuego::mouseMove(int x, int y)
+{
+	int ancho = glutGet(GLUT_WINDOW_WIDTH);
+	int alto = glutGet(GLUT_WINDOW_HEIGHT);
+
+	float n_x = 2.f * x / ancho - 1.f;
+	float n_y = 1.f - 2.f * y / alto;
+
+	float H = 50.f * std::tan(physx::PxPi/6.f);
+	float Y = 15.f + n_y * H;
+	float X = n_x * H * (float(ancho) / alto);
+
+	if (_canon == nullptr) return;
+	Vector3D pivot = _canon->getPivote();
+	_anguloPedido = std::atan2(Y - pivot.y, X - pivot.x);
+	_ratonSeMueve = true;
+
+	//std::cout << "X: " << X << " " << "Y: " << Y << std::endl;
 }
 
 void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color)

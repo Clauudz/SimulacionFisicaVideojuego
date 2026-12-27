@@ -12,6 +12,7 @@ extern void initPhysics(bool interactive);
 extern void stepPhysics(bool interactive, double t);	
 extern void cleanupPhysics(bool interactive);
 extern void keyPress(unsigned char key, const PxTransform& camera);
+extern void mouseMove(int x, int y);
 extern PxPhysics* gPhysics;
 extern PxMaterial* gMaterial;
 
@@ -49,7 +50,7 @@ namespace
 
 void motionCallback(int x, int y)
 {
-	sCamera->handleMotion(x, y);
+	//sCamera->handleMotion(x, y);
 }
 
 void keyboardCallback(unsigned char key, int x, int y)
@@ -63,7 +64,12 @@ void keyboardCallback(unsigned char key, int x, int y)
 
 void mouseCallback(int button, int state, int x, int y)
 {
-	sCamera->handleMouse(button, state, x, y);
+	//sCamera->handleMouse(button, state, x, y);
+}
+
+void passiveMotionCallback(int x, int y)
+{
+	mouseMove(x, y);
 }
 
 void idleCallback()
@@ -149,6 +155,7 @@ void renderLoop()
 	glutKeyboardFunc(keyboardCallback);
 	glutMouseFunc(mouseCallback);
 	glutMotionFunc(motionCallback);
+	glutPassiveMotionFunc(passiveMotionCallback);
 	motionCallback(0,0);
 
 	atexit(exitCallback);

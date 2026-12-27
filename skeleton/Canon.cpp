@@ -58,3 +58,9 @@ void Canon::cambiarMasa(float factor)
 	masa *= factor;
 	masa = std::clamp(masa, MASA_MIN, MASA_MAX);
 }
+
+void Canon::setAngulo(float a)
+{
+	angulo = a;
+	actualizarOrientacion();
+}

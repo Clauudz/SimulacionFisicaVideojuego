@@ -30,6 +30,8 @@ public:
 
     void onCollision(physx::PxActor* actor1, physx::PxActor* actor2) override;
 
+    void mouseMove(int x, int y) override;
+
 private:
     static constexpr float RADIO_INFLUENCIA = 100.f;
     static constexpr float RADIO_PROYECTIL = 0.5f;
@@ -67,6 +69,9 @@ private:
     int _nivelActual = 0;
     bool _nivelSuperado = false;
     float _tiempoCambio = 0.f;
+
+    float _anguloPedido = 0.f;
+    bool _ratonSeMueve = false;
 
     enum class FormaAsteroide { Esfera, Caja, Capsula };
     enum class Soporte { Resorte, Colgado };
