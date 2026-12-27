@@ -10,13 +10,17 @@ private:
 	static constexpr float IMPULSO_MAX = 25.f;
 	static constexpr float MASA_MIN = 1.f;
 	static constexpr float MASA_MAX = 2000.f;
+	static constexpr float MEDIA_LONGITUD = 1.f;
 
 	physx::PxTransform pos;
 	float angulo;
 	float impulso;
 	float masa;
+	Vector3D pivote;
+	physx::PxTransform posBase;
 
 	RenderItem* m_item = nullptr;
+	RenderItem* m_base = nullptr;
 
 	void actualizarOrientacion();
 
