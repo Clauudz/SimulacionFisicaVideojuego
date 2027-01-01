@@ -220,8 +220,6 @@ void EscenaJuego::mouseMove(int x, int y)
 	Vector3D pivot = _canon->getPivote();
 	_anguloPedido = std::atan2(Y - pivot.y, X - pivot.x);
 	_ratonSeMueve = true;
-
-	//std::cout << "X: " << X << " " << "Y: " << Y << std::endl;
 }
 
 void EscenaJuego::crearPlaneta(Vector3D centro, float radio, float masa, Vector4 color)
